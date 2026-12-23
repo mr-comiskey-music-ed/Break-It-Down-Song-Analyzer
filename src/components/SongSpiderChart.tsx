@@ -206,7 +206,7 @@ export function SongSpiderChart({
               <h3 className="text-base sm:text-lg font-bold text-slate-800 dark:text-slate-100 tracking-tight">
                 Song Sonic Profile
               </h3>
-              <span className="bg-indigo-100 dark:bg-indigo-950/80 text-indigo-700 dark:text-indigo-300 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider border border-indigo-200 dark:border-indigo-800/60">
+              <span className="bg-indigo-100 dark:bg-indigo-950/80 text-indigo-700 dark:text-indigo-300 text-[11px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider border border-indigo-200 dark:border-indigo-800/60">
                 Radar Summary
               </span>
             </div>
@@ -289,7 +289,7 @@ export function SongSpiderChart({
                               x={0}
                               y={14}
                               textAnchor="middle"
-                              className="fill-indigo-600 dark:fill-indigo-400 text-[10px] font-mono font-extrabold"
+                              className="fill-indigo-600 dark:fill-indigo-400 text-[11px] font-mono font-extrabold"
                             >
                               {item.songAverage}/10
                             </text>
@@ -334,7 +334,7 @@ export function SongSpiderChart({
                                 </span>
                               </div>
                             )}
-                            <div className="text-[10px] text-slate-400 italic pt-0.5 border-t border-slate-800">
+                            <div className="text-[11px] text-slate-500 italic pt-0.5 border-t border-slate-800">
                               {data.description}
                             </div>
                           </div>
@@ -459,7 +459,7 @@ export function SongSpiderChart({
                   </span>
                   <span className="text-base font-mono font-extrabold text-rose-600 dark:text-rose-400">
                     {summaryMetrics.avgIntensity}
-                    <span className="text-[10px] font-normal text-rose-400/80">/10</span>
+                    <span className="text-[11px] font-normal text-rose-400/80">/10</span>
                   </span>
                 </div>
                 {/* Visual meter bar */}
@@ -469,7 +469,7 @@ export function SongSpiderChart({
                     style={{ width: `${(summaryMetrics.avgIntensity / 10) * 100}%` }}
                   />
                 </div>
-                <span className="text-[10px] font-medium text-rose-800/80 dark:text-rose-300/80 leading-tight">
+                <span className="text-[11px] font-medium text-rose-800/80 dark:text-rose-300/80 leading-tight">
                   {descriptors.intensityDesc}
                 </span>
               </div>
@@ -483,7 +483,7 @@ export function SongSpiderChart({
                   </span>
                   <span className="text-base font-mono font-extrabold text-amber-600 dark:text-amber-400">
                     {summaryMetrics.avgRhythmicDrive}
-                    <span className="text-[10px] font-normal text-amber-400/80">/10</span>
+                    <span className="text-[11px] font-normal text-amber-400/80">/10</span>
                   </span>
                 </div>
                 {/* Visual meter bar */}
@@ -493,7 +493,7 @@ export function SongSpiderChart({
                     style={{ width: `${(summaryMetrics.avgRhythmicDrive / 10) * 100}%` }}
                   />
                 </div>
-                <span className="text-[10px] font-medium text-amber-800/80 dark:text-amber-300/80 leading-tight">
+                <span className="text-[11px] font-medium text-amber-800/80 dark:text-amber-300/80 leading-tight">
                   {descriptors.rhythmDesc}
                 </span>
               </div>
@@ -507,7 +507,7 @@ export function SongSpiderChart({
                   </span>
                   <span className="text-base font-mono font-extrabold text-cyan-600 dark:text-cyan-400">
                     {summaryMetrics.avgTextureDensity}
-                    <span className="text-[10px] font-normal text-cyan-400/80">/10</span>
+                    <span className="text-[11px] font-normal text-cyan-400/80">/10</span>
                   </span>
                 </div>
                 {/* Visual meter bar */}
@@ -517,7 +517,7 @@ export function SongSpiderChart({
                     style={{ width: `${(summaryMetrics.avgTextureDensity / 10) * 100}%` }}
                   />
                 </div>
-                <span className="text-[10px] font-medium text-cyan-800/80 dark:text-cyan-300/80 leading-tight">
+                <span className="text-[11px] font-medium text-cyan-800/80 dark:text-cyan-300/80 leading-tight">
                   {descriptors.textureDesc}
                 </span>
               </div>

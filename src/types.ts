@@ -95,5 +95,7 @@ export interface SectionAnalysisData {
   hasVocals: boolean;
   textureDensity: number;
   instrumentationNotes: string;
+  /** Which sliders were rated on the copied section, so a paste counts the same way. */
+  modifiedScales?: SongSection['modifiedScales'];
   sourceLabel?: string;
 }

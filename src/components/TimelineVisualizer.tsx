@@ -615,12 +615,12 @@ export function TimelineVisualizer({
           <div>
             <h2 className="text-sm sm:text-base font-bold text-slate-800 dark:text-slate-100 font-['Outfit'] flex items-center gap-2">
               Song Structure Timeline
-              <span className="text-[11px] font-normal text-slate-400 dark:text-slate-500">
+              <span className="text-[11px] font-normal text-slate-500 dark:text-slate-400">
                 ({sections.length} sections mapped)
               </span>
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">
-              Visual markers highlight Verse, Chorus, and Bridge transitions. Click markers to jump to key song moments.
+              Click a section to play it. Drag the handles to change where sections start and end.
             </p>
           </div>
         </div>
@@ -688,21 +688,14 @@ export function TimelineVisualizer({
 
       {/* Birds-Eye Song Structure Overview Strip */}
       {sections.length > 0 && (
-        <div className="bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800/80 rounded-xl p-2 sm:p-2.5 flex flex-col gap-2">
-          {/* Top Pillar Transition Badges & Stats */}
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-            <div className="flex items-center gap-1.5 font-semibold text-slate-700 dark:text-slate-300 font-['Outfit']">
-              <span className="flex items-center gap-1 text-[11px] uppercase tracking-wider text-slate-400 dark:text-slate-500 font-bold">
-                <Eye className="w-3.5 h-3.5 text-indigo-500" />
-                Birds-Eye Structure:
-              </span>
-            </div>
-
-
-          </div>
+        <div className="bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800/80 rounded-xl px-2.5 py-1.5 flex items-center gap-2">
+          <span className="flex items-center gap-1 text-xs text-slate-600 dark:text-slate-400 font-semibold shrink-0">
+            <Eye className="w-3.5 h-3.5 text-indigo-500" />
+            Birds-eye:
+          </span>
 
           {/* Flow Breadcrumb Nodes Chain */}
-          <div className="flex items-center gap-1 overflow-x-auto pb-1 scrollbar-thin scrollbar-thumb-slate-300 dark:scrollbar-thumb-slate-700">
+          <div className="flex items-center gap-1 overflow-x-auto p-1 min-w-0 scrollbar-thin scrollbar-thumb-slate-300 dark:scrollbar-thumb-slate-700">
             {sections.map((sec, idx) => {
               const isCurrent = currentTime >= sec.startTime && currentTime < sec.endTime;
               const isSelected = selectedSectionId === sec.id;
@@ -744,8 +737,8 @@ export function TimelineVisualizer({
                   >
                     {IconComponent && <IconComponent className="w-2.5 h-2.5 shrink-0" />}
                     <span className="truncate max-w-[110px]">{sec.label}</span>
-                    <span className="text-[9px] opacity-80 font-mono -ml-0.5">
-                      ~{sec.calculatedBars}bars
+                    <span className="text-[11px] opacity-80 font-mono -ml-0.5">
+                      {sec.calculatedBars} {sec.calculatedBars === 1 ? 'bar' : 'bars'}
                     </span>
                   </button>
                 </React.Fragment>
@@ -774,71 +767,27 @@ export function TimelineVisualizer({
           <div
             ref={rulerRef}
             onClick={handleRulerClick}
-            className="relative w-full h-7 cursor-pointer group"
+            className="relative w-full h-5 cursor-pointer group"
           >
             {/* Ruler tick marks and labels */}
-            {ticks.map((t) => {
+            {ticks.map((t, i) => {
               const pct = (t / totalTimelineDuration) * 100;
               if (pct > 100) return null;
               return (
                 <div
                   key={t}
-                  className="absolute top-0 transform -translate-x-1/2 flex flex-col items-center pointer-events-none text-[10px] font-mono text-slate-400 dark:text-slate-500 group-hover:text-slate-600 dark:group-hover:text-slate-300 transition-colors"
+                  className={`absolute top-0 flex flex-col pointer-events-none text-[11px] font-mono text-slate-500 dark:text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-300 transition-colors ${
+                    pct < 1 ? 'items-start' : pct > 98 ? '-translate-x-full items-end' : '-translate-x-1/2 items-center'
+                  }`}
                   style={{ left: `${pct}%` }}
                 >
-                  <span className="leading-none">{formatTimecode(t)}</span>
+                  {/* Phones have room for every fourth label only */}
+                  <span className={`leading-none ${i % 4 === 0 ? '' : 'hidden sm:inline'}`}>{formatTimecode(t)}</span>
                   <div className="w-px h-1.5 bg-slate-300 dark:bg-slate-700 mt-0.5" />
                 </div>
               );
             })}
 
-            {/* Section Transition Badges / Pins positioned directly above the yellow line */}
-            {sections.map((sec) => {
-              const struct = getStructuralInfo(sec.type);
-              if (!struct.isPillar) return null;
-              const theme = getSectionColorTheme(sec);
-              const startPct = (sec.startTime / totalTimelineDuration) * 100;
-              const IconComponent = struct.icon;
-              const isCurrent = currentTime >= sec.startTime && currentTime < sec.endTime;
-
-              return (
-                <div
-                  key={`section-badge-marker-${sec.id}`}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    if (onSeek) onSeek(sec.startTime);
-                    onSelectSectionForDetails(sec.id);
-                  }}
-                  style={{ left: `${startPct}%` }}
-                  className="absolute bottom-0 transform -translate-x-1/2 z-30 flex flex-col items-center cursor-pointer group/pin"
-                  title={`Jump to ${sec.label} transition @ ${formatTimecode(sec.startTime)} (~${sec.calculatedBars} bars)`}
-                >
-                  {/* Visual Flag / Pin */}
-                  <div
-                    style={{
-                      ...(theme.badgeStyle || {}),
-                      transform: isBoundaryZoomed ? 'scaleX(0.6667)' : 'scaleX(1)',
-                      transformOrigin: 'center center',
-                    }}
-                    className={`flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9px] font-bold shadow-md border transition-all ${
-                      theme.badgeClass || struct.flagBg
-                    } ${
-                      isCurrent
-                        ? 'ring-2 ring-white scale-110 animate-pulse'
-                        : 'hover:scale-115 hover:shadow-lg'
-                    }`}
-                  >
-                    {IconComponent && <IconComponent className="w-2.5 h-2.5 shrink-0" />}
-                    <span className="leading-none whitespace-nowrap">{sec.label}</span>
-                  </div>
-                  {/* Pin pointer line */}
-                  <div
-                    className="w-0.5 h-1.5 transition-colors mt-0.5"
-                    style={{ backgroundColor: theme.hex }}
-                  />
-                </div>
-              );
-            })}
           </div>
 
           {/* Top Interactive Yellow Seek Bar (Clickable and Scrollable / Draggable like YouTube player) */}
@@ -874,7 +823,7 @@ export function TimelineVisualizer({
                     transformOrigin: 'center bottom',
                     transition: 'transform 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
                   }}
-                  className="absolute -top-6 bg-slate-900 dark:bg-slate-800 text-amber-400 text-[10px] font-mono font-bold px-1.5 py-0.5 rounded shadow-md whitespace-nowrap"
+                  className="absolute -top-6 bg-slate-900 dark:bg-slate-800 text-amber-400 text-[11px] font-mono font-bold px-1.5 py-0.5 rounded shadow-md whitespace-nowrap"
                 >
                   {formatTimecode(hoveredTimelineTime)}
                 </div>
@@ -910,7 +859,7 @@ export function TimelineVisualizer({
                       transform: `translateX(-50%) ${isBoundaryZoomed ? 'scaleX(0.6667)' : 'scaleX(1)'}`,
                       transformOrigin: 'center bottom',
                     }}
-                    className="absolute -top-7 left-1/2 bg-amber-500 text-slate-950 font-mono font-bold text-[10px] px-2 py-0.5 rounded-full shadow-lg whitespace-nowrap z-40 pointer-events-none border border-amber-300"
+                    className="absolute -top-7 left-1/2 bg-amber-500 text-slate-950 font-mono font-bold text-[11px] px-2 py-0.5 rounded-full shadow-lg whitespace-nowrap z-40 pointer-events-none border border-amber-300"
                   >
                     {formatTimecode(currentTime)}
                   </div>
@@ -938,7 +887,7 @@ export function TimelineVisualizer({
                   transformOrigin: 'center center',
                   transition: 'transform 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
                 }}
-                className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 bg-white/80 dark:bg-slate-900/80 px-2 py-0.5 rounded shadow-2xs whitespace-nowrap"
+                className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 bg-white/80 dark:bg-slate-900/80 px-2 py-0.5 rounded shadow-2xs whitespace-nowrap"
               >
                 Video Lead-In ({formatTimecode(effectiveSongStart)})
               </div>
@@ -959,7 +908,7 @@ export function TimelineVisualizer({
 
           {/* Empty timeline state placeholder */}
           {sections.length === 0 && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-4 text-slate-400 dark:text-slate-500 pointer-events-none">
+            <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-4 text-slate-500 dark:text-slate-400 pointer-events-none">
               <svg className="w-8 h-8 mb-1.5 text-indigo-600 dark:text-indigo-400 animate-pulse" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M15 1H5a2 2 0 0 0-2 2v18a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7z" fill="currentColor" fillOpacity="0.2" strokeWidth="2" />
                 <path d="M15 1v6h6" strokeWidth="2" />
@@ -979,7 +928,7 @@ export function TimelineVisualizer({
               <p className="text-xs font-semibold text-slate-600 dark:text-slate-400">
                 Timeline is currently blank
               </p>
-              <p className="text-[11px] text-slate-400 dark:text-slate-500">
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">
                 Click <strong>+ Add Section</strong> or drag song start/end handles to map the arrangement!
               </p>
             </div>
@@ -1033,7 +982,7 @@ export function TimelineVisualizer({
                 {/* Top Section Header */}
                 <div className="flex items-center justify-between gap-1 w-full relative z-20">
                   <span
-                    className={`text-[10px] sm:text-xs font-bold font-['Outfit'] truncate px-1.5 py-0.5 rounded shadow-2xs flex items-center gap-1 transition-all ${
+                    className={`text-[11px] sm:text-xs font-bold font-['Outfit'] truncate px-1.5 py-0.5 rounded shadow-2xs flex items-center gap-1 transition-all ${
                       theme.badgeClass || config.badgeBg
                     }`}
                     style={{
@@ -1048,14 +997,22 @@ export function TimelineVisualizer({
                   </span>
 
                   {isCurrent && isPlaying && (
-                    <span className="flex items-center gap-0.5 px-1 py-0.5 bg-rose-600 text-white text-[9px] font-bold rounded animate-pulse shrink-0 shadow-2xs">
+                    <span className="flex items-center gap-0.5 px-1 py-0.5 bg-rose-600 text-white text-[11px] font-bold rounded animate-pulse shrink-0 shadow-2xs">
                       <Volume2 className="w-2.5 h-2.5" />
                       <span className="hidden sm:inline">PLAYING</span>
                     </span>
                   )}
                 </div>
 
-
+                {/* Bar count, when the block is wide enough to hold it */}
+                {widthPct > 5 && (
+                  <span
+                    className="hidden sm:inline relative z-20 text-xs font-semibold text-slate-800 dark:text-slate-100 whitespace-nowrap origin-left"
+                    style={{ transform: isBoundaryZoomed ? 'scaleX(0.6667)' : undefined }}
+                  >
+                    {section.calculatedBars} {section.calculatedBars === 1 ? 'bar' : 'bars'}
+                  </span>
+                )}
               </div>
             );
           })}
@@ -1103,7 +1060,7 @@ export function TimelineVisualizer({
 
                 {/* Floating live timestamp pill during drag/hover */}
                 {(isDraggingThis || isHoveredThis) && (
-                  <div className="absolute -top-7 bg-emerald-700 text-white text-[10px] font-mono px-2 py-0.5 rounded shadow-lg whitespace-nowrap z-30 pointer-events-none font-bold">
+                  <div className="absolute -top-7 bg-emerald-700 text-white text-[11px] font-mono px-2 py-0.5 rounded shadow-lg whitespace-nowrap z-30 pointer-events-none font-bold">
                     Start: {formatTimecode(firstSection.startTime)} ({firstSection.label})
                   </div>
                 )}
@@ -1168,7 +1125,7 @@ export function TimelineVisualizer({
 
                 {/* Floating live timestamp pill during drag/hover */}
                 {(isDraggingThis || isHoveredThis) && (
-                  <div className="absolute -top-7 bg-slate-900 text-white text-[10px] font-mono px-2 py-0.5 rounded shadow-lg whitespace-nowrap z-30 pointer-events-none">
+                  <div className="absolute -top-7 bg-slate-900 text-white text-[11px] font-mono px-2 py-0.5 rounded shadow-lg whitespace-nowrap z-30 pointer-events-none">
                     Split: {formatTimecode(section.endTime)} {nextSec ? `(➜ ${nextSec.label})` : ''}
                   </div>
                 )}
@@ -1219,7 +1176,7 @@ export function TimelineVisualizer({
 
                 {/* Floating live timestamp pill during drag/hover */}
                 {(isDraggingThis || isHoveredThis) && (
-                  <div className="absolute -top-7 bg-purple-700 text-white text-[10px] font-mono px-2 py-0.5 rounded shadow-lg whitespace-nowrap z-30 pointer-events-none font-bold">
+                  <div className="absolute -top-7 bg-purple-700 text-white text-[11px] font-mono px-2 py-0.5 rounded shadow-lg whitespace-nowrap z-30 pointer-events-none font-bold">
                     End: {formatTimecode(lastSection.endTime)} ({lastSection.label})
                   </div>
                 )}
@@ -1261,7 +1218,7 @@ export function TimelineVisualizer({
 
               {/* Live tooltip */}
               {(draggingType === 'songStart' || hoveredSpecialHandle === 'start') && (
-                <div className="absolute -top-7 bg-emerald-700 text-white text-[10px] font-mono px-2 py-0.5 rounded shadow-lg whitespace-nowrap z-35 pointer-events-none font-bold">
+                <div className="absolute -top-7 bg-emerald-700 text-white text-[11px] font-mono px-2 py-0.5 rounded shadow-lg whitespace-nowrap z-35 pointer-events-none font-bold">
                   Song Start: {formatTimecode(effectiveSongStart)}
                 </div>
               )}
@@ -1302,7 +1259,7 @@ export function TimelineVisualizer({
 
               {/* Live tooltip */}
               {(draggingType === 'songEnd' || hoveredSpecialHandle === 'end') && (
-                <div className="absolute -top-7 bg-rose-700 text-white text-[10px] font-mono px-2 py-0.5 rounded shadow-lg whitespace-nowrap z-35 pointer-events-none font-bold">
+                <div className="absolute -top-7 bg-rose-700 text-white text-[11px] font-mono px-2 py-0.5 rounded shadow-lg whitespace-nowrap z-35 pointer-events-none font-bold">
                   Song End: {formatTimecode(effectiveSongEnd)}
                 </div>
               )}
@@ -1340,7 +1297,7 @@ export function TimelineVisualizer({
 
       {/* Zoom Active Indicator Badge */}
       {isBoundaryZoomed && (
-        <div className="absolute top-2.5 right-4 z-40 bg-rose-600 text-white text-[10px] font-bold px-2.5 py-1 rounded-full shadow-lg animate-pulse flex items-center gap-1.5 pointer-events-none">
+        <div className="absolute top-2.5 right-4 z-40 bg-rose-600 text-white text-[11px] font-bold px-2.5 py-1 rounded-full shadow-lg animate-pulse flex items-center gap-1.5 pointer-events-none">
           <span>🔍 1.5x Precision Zoom Active</span>
         </div>
       )}
@@ -1358,49 +1315,7 @@ export function TimelineVisualizer({
           </div>
         </div>
 
-        {/* Transition Key Landmarks Legend */}
-        <div className="flex items-center gap-2 flex-wrap text-[10px]">
-          <span className="text-slate-400 dark:text-slate-500 font-semibold">Sections:</span>
-          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold border border-slate-200 dark:border-slate-700">
-            <WavingHand className="w-2.5 h-2.5 text-slate-500" /> Intro
-          </span>
-          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300 font-semibold border border-blue-200 dark:border-blue-800">
-            <TurningBook className="w-2.5 h-2.5" /> Verse
-          </span>
-          {sections.some((s) => s.type === 'pre_chorus') && (
-            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300 font-semibold border border-purple-200 dark:border-purple-800">
-              <SwellingCrescendo className="w-2.5 h-2.5 text-purple-600" /> Pre-Chorus
-            </span>
-          )}
-          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300 font-semibold border border-rose-200 dark:border-rose-800">
-            <FlickeringFlame className="w-2.5 h-2.5 text-rose-500" /> Chorus
-          </span>
-          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 font-semibold border border-emerald-200 dark:border-emerald-800">
-            <SpinningMilestone className="w-2.5 h-2.5 text-emerald-600" /> Bridge
-          </span>
-          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold border border-slate-200 dark:border-slate-700">
-            <WavingHand className="w-2.5 h-2.5 text-slate-500" /> Outro
-          </span>
-          {sections.some((s) => s.type === 'interlude') && (
-            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold border border-slate-200 dark:border-slate-700">
-              <PauseIconAnim className="w-2.5 h-2.5 text-slate-500" /> Interlude
-            </span>
-          )}
-          {sections.some((s) => s.type === 'instrumental_solo') && (
-            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-orange-100 dark:bg-orange-950 text-orange-700 dark:text-orange-300 font-semibold border border-orange-200 dark:border-orange-800">
-              <RockHand className="w-2.5 h-2.5 text-orange-600" /> Solo
-            </span>
-          )}
-          {sections.some((s) => s.type === 'down_chorus' || s.type === 'post_chorus') && (
-            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-pink-100 dark:bg-pink-950 text-pink-700 dark:text-pink-300 font-semibold border border-pink-200 dark:border-pink-800">
-              <DownChorusIcon className="w-2 h-2 text-pink-500" /> Post-Chorus
-            </span>
-          )}
-          {sections.some((s) => s.type === 'custom') && (
-            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300 font-semibold border border-amber-200 dark:border-amber-800">
-              Custom
-            </span>
-          )}
+        <div>
           <span className="font-mono text-slate-600 dark:text-slate-300 ml-2">
             Tempo: <strong>{bpm ? `${bpm} BPM` : '--'}</strong>
           </span>

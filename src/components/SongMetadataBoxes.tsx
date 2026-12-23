@@ -148,7 +148,7 @@ export function SongMetadataBoxes({
         {/* Row 1: Song Title & Artist(s) */}
         <div className="grid grid-cols-1 sm:grid-cols-12 gap-3.5">
           <div className="sm:col-span-7">
-            <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
+            <label htmlFor="song-title-input" className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
               Song:
             </label>
             <input
@@ -161,7 +161,7 @@ export function SongMetadataBoxes({
             />
           </div>
           <div className="sm:col-span-5">
-            <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
+            <label htmlFor="song-artist-input" className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
               Artist(s):
             </label>
             <input
@@ -178,7 +178,7 @@ export function SongMetadataBoxes({
         {/* Row 2: Album & Year */}
         <div className="grid grid-cols-1 sm:grid-cols-12 gap-3.5">
           <div className="sm:col-span-8">
-            <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
+            <label htmlFor="song-album-input" className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
               Album:
             </label>
             <input
@@ -191,7 +191,7 @@ export function SongMetadataBoxes({
             />
           </div>
           <div className="sm:col-span-4">
-            <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
+            <label htmlFor="song-year-input" className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
               Year:
             </label>
             <input
@@ -208,7 +208,7 @@ export function SongMetadataBoxes({
         {/* Row 3: Genre, Time Signature, & BPM */}
         <div className="grid grid-cols-1 sm:grid-cols-12 gap-3.5">
           <div className="sm:col-span-4">
-            <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
+            <label htmlFor="song-genre-input" className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
               Genre:
             </label>
             <input
@@ -222,11 +222,11 @@ export function SongMetadataBoxes({
           </div>
           <div className="sm:col-span-4">
             <div className="flex items-center justify-between mb-1">
-              <label className="text-xs font-semibold text-slate-600 dark:text-slate-300 whitespace-nowrap">
+              <label htmlFor="song-timesig-select" className="text-xs font-semibold text-slate-600 dark:text-slate-300 whitespace-nowrap">
                 Time Signature:
               </label>
               <span
-                className="text-[10px] text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 cursor-help"
+                className="text-[11px] text-slate-500 hover:text-slate-600 dark:hover:text-slate-300 cursor-help"
                 title="Assume 4/4 standard unless clear evidence otherwise (e.g. 3/4 waltz or 6/8 ballad)"
               >
                 <Info className="w-3 h-3 inline" />
@@ -247,7 +247,7 @@ export function SongMetadataBoxes({
           </div>
           <div className="sm:col-span-4">
             <div className="flex items-center justify-between mb-1">
-              <label className="text-xs font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-1">
+              <label htmlFor="song-bpm-input" className="text-xs font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-1">
                 <Activity className="w-3.5 h-3.5 text-amber-500" />
                 <span>BPM:</span>
               </label>

@@ -5,6 +5,7 @@ export interface AppSnapshot {
   songMetadata: SongMetadata;
   sections: SongSection[];
   studentName: string;
+  tapTempoUsed?: boolean;
 }
 
 export function useAppHistory(initialState: AppSnapshot) {

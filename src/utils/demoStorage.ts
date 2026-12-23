@@ -577,7 +577,11 @@ export function getDemoExampleBySlot(slot: number = 1): {
     isCustom: true,
     name: embedded.name,
     songMetadata: embedded.songMetadata,
-    sections: embedded.sections,
+    // The demos are model answers, so every slider counts as rated
+    sections: embedded.sections.map((s) => ({
+      ...s,
+      modifiedScales: { energyLevel: true, rhythmicDrive: true, vocalComplexity: true, textureDensity: true },
+    })),
     studentName: embedded.studentName,
     savedAt: embedded.savedAt,
   };

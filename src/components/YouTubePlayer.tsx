@@ -259,6 +259,7 @@ export function YouTubePlayer({
           <input
             id="youtube-url-input"
             type="text"
+            aria-label="YouTube link"
             value={inputUrl}
             onChange={(e) => setInputUrl(e.target.value)}
             placeholder="Paste YouTube link or embed URL (e.g. https://www.youtube.com/watch?v=...)"
@@ -277,6 +278,7 @@ export function YouTubePlayer({
 
       {/* Video Container & Playback Screen with optional blur overlay & Start Here button */}
       <div 
+        id="video-player-box"
         className="relative aspect-video w-full max-w-lg mx-auto bg-slate-950 rounded-xl overflow-hidden shadow-inner border border-slate-800 group"
       >
         {youtubeId ? (
@@ -326,6 +328,9 @@ export function YouTubePlayer({
           </div>
         )}
       </div>
+      <p className="hidden sm:block text-xs text-slate-600 dark:text-slate-400 text-center">
+        <strong>Space</strong>: play or pause. <strong>Left and right arrows</strong>: skip 5 seconds.
+      </p>
     </>
   );
 

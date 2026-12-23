@@ -238,7 +238,7 @@ export function SectionDetailsList({
           <div>
             <h2 className="text-sm sm:text-base font-bold text-slate-800 dark:text-slate-100 font-['Outfit'] flex items-center gap-2">
               Section Instrumentation & Linear Scale Analysis
-              <span className="text-[11px] font-normal text-slate-400 dark:text-slate-500">
+              <span className="text-[11px] font-normal text-slate-500 dark:text-slate-400">
                 ({sections.length} Section Card{sections.length !== 1 ? 's' : ''})
               </span>
             </h2>
@@ -250,7 +250,7 @@ export function SectionDetailsList({
 
         {/* Carousel Navigation Controls */}
         <div className="flex items-center gap-2">
-          <div className="hidden sm:flex items-center gap-1 text-[11px] text-slate-400 dark:text-slate-500 mr-1">
+          <div className="hidden sm:flex items-center gap-1 text-[11px] text-slate-500 dark:text-slate-400 mr-1">
             <ArrowLeftRight className="w-3 h-3" />
             <span>Swipe or scroll horizontally</span>
           </div>

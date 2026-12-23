@@ -67,7 +67,8 @@ export function evaluateAssignment(
   sections.forEach((s) => {
     if (s.modifiedScales?.energyLevel) labeledScalesCount++;
     if (s.modifiedScales?.rhythmicDrive) labeledScalesCount++;
-    if (s.modifiedScales?.vocalComplexity) labeledScalesCount++;
+    // Marking a section "No vocals" hides that slider, so it answers the vocals question.
+    if (s.modifiedScales?.vocalComplexity || s.hasVocals === false) labeledScalesCount++;
     if (s.modifiedScales?.textureDensity) labeledScalesCount++;
   });
   const requiredLabeled = Math.ceil(totalScales * 0.75);
@@ -97,7 +98,7 @@ export function evaluateAssignment(
           ],
     encouragement: isThorough
       ? "Exceptional work! You showed a thorough understanding of this song's structure, dynamics, and instrumentation."
-      : 'Your analysis needs more depth. Review the recommendations above to strengthen your song form analysis.',
+      : 'Your analysis needs more depth. Work through the list below to strengthen your song form analysis.',
     issueKeys,
     summaryReport: `Analyzed "${songMetadata.title || 'Song'}" by ${songMetadata.artist || 'Artist'} across ${sectionCount} sections (${songMetadata.bpm || 120} BPM in ${songMetadata.timeSignature || '4/4'}).`,
   };

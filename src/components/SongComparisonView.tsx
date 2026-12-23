@@ -150,7 +150,7 @@ export function SongComparisonView({ songA, songB, onClose }: SongComparisonView
           {/* Song A Card */}
           <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 uppercase tracking-wider">
+              <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 uppercase tracking-wider">
                 Song A (Active)
               </span>
               <span className="text-xs font-mono text-slate-500">
@@ -173,7 +173,7 @@ export function SongComparisonView({ songA, songB, onClose }: SongComparisonView
           {/* Song B Card */}
           <div className="p-4 rounded-2xl bg-indigo-50/50 dark:bg-indigo-950/20 border border-indigo-200 dark:border-indigo-900/50 space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300 uppercase tracking-wider">
+              <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300 uppercase tracking-wider">
                 Song B (Imported)
               </span>
               <span className="text-xs font-mono text-slate-500">
@@ -349,7 +349,7 @@ export function SongComparisonView({ songA, songB, onClose }: SongComparisonView
                   <div
                     key={`tline-a-${sec.id || idx}`}
                     style={{ width: `${widthPct}%` }}
-                    className={`h-full border-r border-white/20 flex items-center justify-center text-[10px] font-bold text-white px-1 truncate ${cfg.bg}`}
+                    className={`h-full border-r border-white/20 flex items-center justify-center text-[11px] font-bold text-white px-1 truncate ${cfg.bg}`}
                     title={`${sec.label} (${formatTimecode(sec.startTime)} - ${formatTimecode(sec.endTime)})`}
                   >
                     <span className="truncate">{sec.label}</span>
@@ -363,7 +363,7 @@ export function SongComparisonView({ songA, songB, onClose }: SongComparisonView
               {secsA.map((sec, idx) => (
                 <div key={`seq-a-${sec.id || idx}`} className="flex items-center justify-between text-xs bg-white dark:bg-slate-900 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800">
                   <div className="flex items-center gap-2">
-                    <span className="w-5 h-5 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 font-bold text-[10px] flex items-center justify-center">
+                    <span className="w-5 h-5 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 font-bold text-[11px] flex items-center justify-center">
                       {idx + 1}
                     </span>
                     <span className="font-semibold text-slate-800 dark:text-slate-200">{sec.label}</span>
@@ -399,7 +399,7 @@ export function SongComparisonView({ songA, songB, onClose }: SongComparisonView
                   <div
                     key={`tline-b-${sec.id || idx}`}
                     style={{ width: `${widthPct}%` }}
-                    className={`h-full border-r border-white/20 flex items-center justify-center text-[10px] font-bold text-white px-1 truncate ${cfg.bg}`}
+                    className={`h-full border-r border-white/20 flex items-center justify-center text-[11px] font-bold text-white px-1 truncate ${cfg.bg}`}
                     title={`${sec.label} (${formatTimecode(sec.startTime)} - ${formatTimecode(sec.endTime)})`}
                   >
                     <span className="truncate">{sec.label}</span>
@@ -413,7 +413,7 @@ export function SongComparisonView({ songA, songB, onClose }: SongComparisonView
               {secsB.map((sec, idx) => (
                 <div key={`seq-b-${sec.id || idx}`} className="flex items-center justify-between text-xs bg-white dark:bg-slate-900 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800">
                   <div className="flex items-center gap-2">
-                    <span className="w-5 h-5 rounded-full bg-amber-100 dark:bg-amber-950 text-amber-600 dark:text-amber-400 font-bold text-[10px] flex items-center justify-center">
+                    <span className="w-5 h-5 rounded-full bg-amber-100 dark:bg-amber-950 text-amber-600 dark:text-amber-400 font-bold text-[11px] flex items-center justify-center">
                       {idx + 1}
                     </span>
                     <span className="font-semibold text-slate-800 dark:text-slate-200">{sec.label}</span>

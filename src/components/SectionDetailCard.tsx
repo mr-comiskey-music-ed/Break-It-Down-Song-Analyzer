@@ -37,6 +37,23 @@ export interface SectionDetailCardProps {
   onPlaySection: () => void;
 }
 
+/** Instrument suggestions visible before "Show more" (keeps the cards short on a Chromebook). */
+const SUGGESTIONS_SHOWN = 10;
+
+/** Slider value. Until the student rates it, say so: only rated sliders count toward completion. */
+function RatingValue({ value, rated }: { value: number; rated: boolean }) {
+  return rated ? (
+    <span className="shrink-0 tabular-nums font-bold text-indigo-600 dark:text-indigo-400">{value}/10</span>
+  ) : (
+    <span
+      className="shrink-0 font-medium text-slate-600 dark:text-slate-400"
+      title="Move this slider, or click its dot if the starting spot is right."
+    >
+      Not rated yet
+    </span>
+  );
+}
+
 export function SectionDetailCard({
   section,
   onCopyAnalysis,
@@ -58,6 +75,7 @@ export function SectionDetailCard({
   const [tempEndTime, setTempEndTime] = useState(formatTimecode(section.endTime));
   const [timecodeError, setTimecodeError] = useState<string | null>(null);
   const [justCopied, setJustCopied] = useState(false);
+  const [showAllSuggestions, setShowAllSuggestions] = useState(false);
   const [isCustomModalOpen, setIsCustomModalOpen] = useState(false);
   const [customNameInput, setCustomNameInput] = useState(section.type === 'custom' ? section.label : '');
 
@@ -208,6 +226,13 @@ export function SectionDetailCard({
     setTimecodeError(null);
   };
 
+  // Letting go of a slider counts as rating it, even if the starting value was already right
+  const markRated = (key: keyof NonNullable<SongSection['modifiedScales']>) => {
+    if (!section.modifiedScales?.[key]) {
+      onUpdate({ modifiedScales: { ...(section.modifiedScales || {}), [key]: true } });
+    }
+  };
+
   // Handle copying section analysis details
   const handleLocalCopy = () => {
     onCopyAnalysis();
@@ -293,6 +318,7 @@ export function SectionDetailCard({
                     theme.badgeClass || config.badgeBg
                   }`}
                   style={theme.badgeStyle}
+                  aria-label={`Section type for ${section.label}`}
                   title="Click to change section type"
                 >
                   <option value={section.type} disabled hidden>
@@ -312,7 +338,7 @@ export function SectionDetailCard({
                     <option value="custom_prompt">✏️ Change Custom Song Section Name...</option>
                   )}
                 </select>
-                <div className="pointer-events-none absolute right-1.5 top-1/2 -translate-y-1/2 text-[10px] text-white font-bold">
+                <div className="pointer-events-none absolute right-1.5 top-1/2 -translate-y-1/2 text-[11px] text-white font-bold">
                   ▼
                 </div>
               </div>
@@ -327,7 +353,7 @@ export function SectionDetailCard({
               {/* Active Playing Status Badge */}
               {isCurrentlyActive && (
                 <span
-                  className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-md shadow-2xs transition-all ${
+                  className={`inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-md shadow-2xs transition-all ${
                     isCurrentlyPlaying
                       ? 'bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700/60'
                       : 'bg-amber-50 dark:bg-amber-950/70 text-amber-700 dark:text-amber-300 border border-amber-300 dark:border-amber-700/60'
@@ -374,7 +400,7 @@ export function SectionDetailCard({
                   </span>
                   <span>•</span>
                   <span className="font-bold text-indigo-600 dark:text-indigo-400">
-                    {section.calculatedBars} Bars
+                    {section.calculatedBars} {section.calculatedBars === 1 ? 'Bar' : 'Bars'}
                   </span>
                   <button
                     type="button"
@@ -394,7 +420,7 @@ export function SectionDetailCard({
               <div className="mt-1.5 p-2 bg-indigo-50/70 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-800 rounded-xl space-y-1.5">
                 <div className="flex items-center gap-1.5">
                   <div className="flex-1">
-                    <span className="text-[9px] font-bold text-indigo-700 dark:text-indigo-300 block mb-0.5">Start</span>
+                    <span className="text-[11px] font-bold text-indigo-700 dark:text-indigo-300 block mb-0.5">Start</span>
                     <input
                       type="text"
                       value={tempStartTime}
@@ -410,7 +436,7 @@ export function SectionDetailCard({
                   </div>
                   <span className="text-slate-400 font-bold mt-3">-</span>
                   <div className="flex-1">
-                    <span className="text-[9px] font-bold text-indigo-700 dark:text-indigo-300 block mb-0.5">End</span>
+                    <span className="text-[11px] font-bold text-indigo-700 dark:text-indigo-300 block mb-0.5">End</span>
                     <input
                       type="text"
                       value={tempEndTime}
@@ -443,9 +469,9 @@ export function SectionDetailCard({
                   </div>
                 </div>
                 {timecodeError && (
-                  <p className="text-[10px] text-rose-600 dark:text-rose-400 font-semibold">{timecodeError}</p>
+                  <p className="text-[11px] text-rose-600 dark:text-rose-400 font-semibold">{timecodeError}</p>
                 )}
-                <span className="text-[9px] text-slate-500 dark:text-slate-400 block">
+                <span className="text-[11px] text-slate-500 dark:text-slate-400 block">
                   Tip: Enter mm:ss (e.g. 1:15) or seconds (e.g. 75). Press Enter to apply.
                 </span>
               </div>
@@ -498,7 +524,7 @@ export function SectionDetailCard({
               className={`px-2.5 py-1 border rounded-lg text-[11px] font-semibold flex items-center gap-1 shadow-2xs transition-all ${
                 copiedAnalysis
                   ? 'bg-indigo-600 hover:bg-indigo-700 border-indigo-600 text-white cursor-pointer shadow-xs'
-                  : 'bg-slate-100 dark:bg-slate-800/60 border-slate-200 dark:border-slate-800 text-slate-400 dark:text-slate-500 cursor-not-allowed opacity-60'
+                  : 'bg-slate-100 dark:bg-slate-800/60 border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 cursor-not-allowed opacity-60'
               }`}
               title={
                 copiedAnalysis
@@ -516,62 +542,60 @@ export function SectionDetailCard({
         <div className="space-y-3 mb-4">
           {/* 1. Excitement / Energy Level */}
           <div>
-            <div className="flex items-center justify-between text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+            <div className="flex items-start justify-between gap-3 text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
               <span className="flex items-center gap-1">
                 <span>1) Excitement / Energy Level</span>
               </span>
-              <span className="font-mono font-bold text-indigo-600 dark:text-indigo-400">
-                {section.energyLevel}/10
-              </span>
+              <RatingValue value={section.energyLevel} rated={!!section.modifiedScales?.energyLevel} />
             </div>
             <input
               type="range"
               min="1"
               max="10"
               value={section.energyLevel}
+              aria-label="Excitement / Energy Level"
+              onPointerUp={() => markRated('energyLevel')}
               onChange={(e) => onUpdate({ energyLevel: Number(e.target.value), modifiedScales: { ...(section.modifiedScales || {}), energyLevel: true } })}
               className="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-lg appearance-none cursor-pointer accent-indigo-600"
             />
-            <div className="flex justify-between text-[9px] text-slate-400 mt-0.5">
+            <div className="grid grid-cols-3 gap-2 text-[11px] leading-tight text-slate-600 dark:text-slate-400 mt-1">
               <span>Mellow/Quiet</span>
-              <span>Moderate</span>
-              <span>Explosive Peak</span>
+              <span className="text-center">Moderate</span>
+              <span className="text-right">Explosive Peak</span>
             </div>
           </div>
 
           {/* 2. Rhythmic Drive / Momentum */}
           <div>
-            <div className="flex items-center justify-between text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+            <div className="flex items-start justify-between gap-3 text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
               <span>2) Rhythmic Drive / Momentum</span>
-              <span className="font-mono font-bold text-indigo-600 dark:text-indigo-400">
-                {section.rhythmicDrive}/10
-              </span>
+              <RatingValue value={section.rhythmicDrive} rated={!!section.modifiedScales?.rhythmicDrive} />
             </div>
             <input
               type="range"
               min="1"
               max="10"
               value={section.rhythmicDrive}
+              aria-label="Rhythmic Drive / Momentum"
+              onPointerUp={() => markRated('rhythmicDrive')}
               onChange={(e) => onUpdate({ rhythmicDrive: Number(e.target.value), modifiedScales: { ...(section.modifiedScales || {}), rhythmicDrive: true } })}
               className="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-lg appearance-none cursor-pointer accent-rose-500"
             />
-            <div className="flex justify-between text-[9px] text-slate-400 mt-0.5">
+            <div className="grid grid-cols-3 gap-2 text-[11px] leading-tight text-slate-600 dark:text-slate-400 mt-1">
               <span>Floating/Loose</span>
-              <span>Steady Groove</span>
-              <span>Driving Pulse</span>
+              <span className="text-center">Steady Groove</span>
+              <span className="text-right">Driving Pulse</span>
             </div>
           </div>
 
           {/* 3. Vocalist Lyrical/Melodic/Flow Complexity + Checkbox */}
           <div className="p-2 bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-slate-100 dark:border-slate-800">
-            <div className="flex items-center justify-between text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+            <div className="flex items-start justify-between gap-3 text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
               <span>3) Vocalist Lyrical/Melodic/Flow Complexity</span>
               {section.hasVocals ? (
-                <span className="font-mono font-bold text-indigo-600 dark:text-indigo-400">
-                  {section.vocalComplexity}/10
-                </span>
+                <RatingValue value={section.vocalComplexity} rated={!!section.modifiedScales?.vocalComplexity} />
               ) : (
-                <span className="text-[10px] text-slate-400 italic">Instrumental</span>
+                <span className="text-[11px] text-slate-500 italic">Instrumental</span>
               )}
             </div>
 
@@ -593,13 +617,15 @@ export function SectionDetailCard({
                   min="1"
                   max="10"
                   value={section.vocalComplexity}
+                  aria-label="Vocalist Lyrical/Melodic/Flow Complexity"
+                  onPointerUp={() => markRated('vocalComplexity')}
                   onChange={(e) => onUpdate({ vocalComplexity: Number(e.target.value), modifiedScales: { ...(section.modifiedScales || {}), vocalComplexity: true } })}
                   className="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-lg appearance-none cursor-pointer accent-amber-500"
                 />
-                <div className="flex justify-between text-[9px] text-slate-400 mt-0.5">
+                <div className="grid grid-cols-3 gap-2 text-[11px] leading-tight text-slate-600 dark:text-slate-400 mt-1">
                   <span>Simple/Repetitive</span>
-                  <span>Moderate Complexity</span>
-                  <span>Intricate Flow/High Virtuosity</span>
+                  <span className="text-center">Moderate Complexity</span>
+                  <span className="text-right">Intricate Flow/High Virtuosity</span>
                 </div>
               </>
             )}
@@ -607,24 +633,24 @@ export function SectionDetailCard({
 
           {/* 4. Instrumental / Textural Density */}
           <div>
-            <div className="flex items-center justify-between text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+            <div className="flex items-start justify-between gap-3 text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
               <span>4) Instrumental / Textural Density</span>
-              <span className="font-mono font-bold text-indigo-600 dark:text-indigo-400">
-                {section.textureDensity}/10
-              </span>
+              <RatingValue value={section.textureDensity} rated={!!section.modifiedScales?.textureDensity} />
             </div>
             <input
               type="range"
               min="1"
               max="10"
               value={section.textureDensity}
+              aria-label="Instrumental / Textural Density"
+              onPointerUp={() => markRated('textureDensity')}
               onChange={(e) => onUpdate({ textureDensity: Number(e.target.value), modifiedScales: { ...(section.modifiedScales || {}), textureDensity: true } })}
               className="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-lg appearance-none cursor-pointer accent-emerald-500"
             />
-            <div className="flex justify-between text-[9px] text-slate-400 mt-0.5">
+            <div className="grid grid-cols-3 gap-2 text-[11px] leading-tight text-slate-600 dark:text-slate-400 mt-1">
               <span>Sparse (1-2 Insts)</span>
-              <span>Medium Layering</span>
-              <span>Full Wall of Sound</span>
+              <span className="text-center">Medium Layering</span>
+              <span className="text-right">Full Wall of Sound</span>
             </div>
           </div>
         </div>
@@ -640,6 +666,7 @@ export function SectionDetailCard({
 
           <textarea
             rows={3}
+            aria-label={`Instruments in ${section.label}`}
             value={section.instrumentationNotes}
             onChange={(e) => onUpdate({ instrumentationNotes: e.target.value })}
             placeholder='e.g. Distorted electric guitar, wobbling synth bass enters at bar 4, punchy trap hi-hats, chopped up soul sample...'
@@ -648,11 +675,11 @@ export function SectionDetailCard({
 
           {/* Quick Instrument Suggestion Buttons (Informed by Genre, with +vocals always first, and +sample for Hip Hop) */}
           <div className="mt-2">
-            <span className="text-[10px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider block mb-1">
+            <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider block mb-1">
               Add Instruments ({genre || 'Generic'} Suggestions):
             </span>
             <div className="flex flex-wrap gap-1">
-              {instrumentSuggestions.map((tag) => (
+              {(showAllSuggestions ? instrumentSuggestions : instrumentSuggestions.slice(0, SUGGESTIONS_SHOWN)).map((tag) => (
                 <button
                   key={tag}
                   type="button"
@@ -662,6 +689,16 @@ export function SectionDetailCard({
                   {tag}
                 </button>
               ))}
+              {instrumentSuggestions.length > SUGGESTIONS_SHOWN && (
+                <button
+                  type="button"
+                  onClick={() => setShowAllSuggestions((v) => !v)}
+                  aria-expanded={showAllSuggestions}
+                  className="px-2 py-0.5 text-[11px] font-semibold text-indigo-700 dark:text-indigo-300 hover:underline underline-offset-2 cursor-pointer"
+                >
+                  {showAllSuggestions ? 'Show fewer' : `Show ${instrumentSuggestions.length - SUGGESTIONS_SHOWN} more`}
+                </button>
+              )}
             </div>
           </div>
         </div>

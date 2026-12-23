@@ -65,7 +65,7 @@ export function SectionColorPicker({ section, onUpdateColor, onUpdateAllOfType }
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className={`flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-medium border transition-all cursor-pointer shadow-2xs ${
+        className={`flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[11px] font-medium border transition-all cursor-pointer shadow-2xs ${
           isOpen
             ? 'bg-indigo-50 dark:bg-indigo-950/60 border-indigo-400 text-indigo-700 dark:text-indigo-300 ring-2 ring-indigo-500/20'
             : 'bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-750 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
@@ -76,7 +76,7 @@ export function SectionColorPicker({ section, onUpdateColor, onUpdateAllOfType }
           className="w-3 h-3 rounded-full border border-white/60 shadow-xs shrink-0 transition-transform group-hover:scale-110"
           style={{ backgroundColor: currentHex }}
         />
-        <Palette className="w-3 h-3 text-slate-400 dark:text-slate-500 shrink-0" />
+        <Palette className="w-3 h-3 text-slate-500 dark:text-slate-400 shrink-0" />
       </button>
 
       {/* Color Palette Popover Dropdown */}
@@ -105,7 +105,7 @@ export function SectionColorPicker({ section, onUpdateColor, onUpdateAllOfType }
           {/* Preset Colors Grid */}
           <div>
             <div className="flex items-center justify-between mb-1">
-              <span className="text-[10px] uppercase font-bold tracking-wider text-slate-400 dark:text-slate-500">
+              <span className="text-[11px] uppercase font-bold tracking-wider text-slate-500 dark:text-slate-400">
                 Preset Palette:
               </span>
             </div>
@@ -143,7 +143,7 @@ export function SectionColorPicker({ section, onUpdateColor, onUpdateAllOfType }
             <button
               type="button"
               onClick={handleSetTypeDefault}
-              className="w-full py-1 px-2 bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/40 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 text-[10px] font-semibold rounded-lg transition-colors flex items-center justify-center gap-1 cursor-pointer border border-indigo-200 dark:border-indigo-800/60"
+              className="w-full py-1 px-2 bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/40 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 text-[11px] font-semibold rounded-lg transition-colors flex items-center justify-center gap-1 cursor-pointer border border-indigo-200 dark:border-indigo-800/60"
               title={`Apply ${currentHex} to all ${defaultConfig.label} sections`}
             >
               <Sparkles className="w-3 h-3 text-indigo-500" />
@@ -154,7 +154,7 @@ export function SectionColorPicker({ section, onUpdateColor, onUpdateAllOfType }
               <button
                 type="button"
                 onClick={handleResetToDefault}
-                className="w-full py-1 px-2 bg-slate-50 hover:bg-slate-100 dark:bg-slate-800/60 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 text-[10px] font-semibold rounded-lg transition-colors flex items-center justify-center gap-1 cursor-pointer border border-slate-200 dark:border-slate-700"
+                className="w-full py-1 px-2 bg-slate-50 hover:bg-slate-100 dark:bg-slate-800/60 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] font-semibold rounded-lg transition-colors flex items-center justify-center gap-1 cursor-pointer border border-slate-200 dark:border-slate-700"
               >
                 <RotateCcw className="w-3 h-3 text-slate-400" />
                 <span>Reset to Default</span>

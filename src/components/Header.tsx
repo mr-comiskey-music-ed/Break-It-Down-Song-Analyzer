@@ -115,15 +115,35 @@ export function Header({
                 </span>
               )}
             </div>
-            <p className="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">
-              Identify verse-chorus structures, tap tempo, calculate bars, and map instrumentation changes.
-            </p>
           </div>
         </div>
 
         {/* Action Buttons */}
-        <div className="flex items-center gap-2 relative">
+        <div className="flex flex-wrap items-center gap-2 relative">
           {statusSlot}
+          {/* Undo / Redo */}
+          <div className="inline-flex rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden">
+            <button
+              type="button"
+              onClick={onUndo}
+              disabled={!canUndo}
+              aria-label="Undo"
+              title="Undo (Ctrl+Z)"
+              className="inline-flex items-center justify-center w-9 h-9 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-35 disabled:hover:bg-transparent disabled:cursor-not-allowed transition-colors cursor-pointer"
+            >
+              <Undo2 className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={onRedo}
+              disabled={!canRedo}
+              aria-label="Redo"
+              title="Redo (Ctrl+Shift+Z)"
+              className="inline-flex items-center justify-center w-9 h-9 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-35 disabled:hover:bg-transparent disabled:cursor-not-allowed transition-colors cursor-pointer border-l border-slate-200 dark:border-slate-700"
+            >
+              <Redo2 className="w-4 h-4" />
+            </button>
+          </div>
           {/* Demo Dropdown / Quick Load */}
           {!isSharedView && (
             <div className="relative">
@@ -146,7 +166,7 @@ export function Header({
                     onClick={() => setShowDemoMenu(false)}
                   />
                   <div className="absolute right-0 mt-2 w-60 bg-white dark:bg-slate-900 rounded-xl shadow-xl border border-slate-200 dark:border-slate-800 py-1.5 z-50 animate-in fade-in slide-in-from-top-2 duration-150">
-                    <div className="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 border-b border-slate-100 dark:border-slate-800">
+                    <div className="px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-100 dark:border-slate-800">
                       Demo / Example Slots
                     </div>
 
@@ -161,7 +181,7 @@ export function Header({
                       <Sparkles className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
                       <div>
                         <p className="font-bold">Demo 1: Put Your Records On</p>
-                        <p className="text-[10px] text-slate-400">Corinne Bailey Rae • 96 BPM Soul / R&B</p>
+                        <p className="text-[11px] text-slate-500">Corinne Bailey Rae • 96 BPM Soul / R&B</p>
                       </div>
                     </button>
 
@@ -176,7 +196,7 @@ export function Header({
                       <Sparkles className="w-3.5 h-3.5 text-rose-600 shrink-0" />
                       <div>
                         <p className="font-bold">Demo 2: Musicology</p>
-                        <p className="text-[10px] text-slate-400">Prince • 116 BPM Funk / R&B</p>
+                        <p className="text-[11px] text-slate-500">Prince • 116 BPM Funk / R&B</p>
                       </div>
                     </button>
                   </div>
@@ -191,7 +211,7 @@ export function Header({
             type="button"
             onClick={onOpenTutorial}
             className="inline-flex items-center gap-1.5 px-3 py-2 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-semibold transition-colors cursor-pointer"
-            title="Open step-by-step tutorial with Musicology"
+            title="Open the step-by-step tutorial"
           >
             <HelpCircle className="w-3.5 h-3.5 text-amber-500" />
             <span>Tutorial</span>
@@ -217,7 +237,7 @@ export function Header({
           {/* Share / Submit Assignment */}
           <div className="relative">
             {isShareButtonHighlighted && (
-              <div className="absolute -top-7 right-0 z-30 bg-amber-600 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full shadow-lg flex items-center gap-1 animate-bounce pointer-events-none whitespace-nowrap">
+              <div className="absolute -top-7 right-0 z-30 bg-amber-600 text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full shadow-lg flex items-center gap-1 animate-bounce pointer-events-none whitespace-nowrap">
                 <span>💡 Step 4</span>
               </div>
             )}
@@ -230,7 +250,7 @@ export function Header({
               <Share2 className="w-4 h-4" />
               <span>{isSharedView ? 'Share / Copy Report' : 'Share & Submit'}</span>
               {sectionCount > 0 && (
-                <span className="hidden md:inline px-1.5 py-0.2 bg-white/20 rounded-full text-[10px]">
+                <span className="hidden md:inline px-1.5 py-0.2 bg-white/20 rounded-full text-[11px]">
                   {sectionCount}
                 </span>
               )}
