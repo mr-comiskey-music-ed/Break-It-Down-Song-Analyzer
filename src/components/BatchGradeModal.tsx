@@ -244,7 +244,7 @@ export const BatchGradeModal: React.FC<BatchGradeModalProps> = ({
 
                 {/* Table */}
                 <div className="border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden">
-                  <div className="grid grid-cols-[1.2fr_1.4fr_50px_70px_70px_100px] gap-2 px-3 py-2 bg-slate-50 dark:bg-slate-800/60 text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  <div className="grid grid-cols-[1.2fr_1.4fr_50px_70px_70px_100px] gap-2 px-3 py-2 bg-slate-50 dark:bg-slate-800/60 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                     <span>Student</span>
                     <span>Song</span>
                     <span className="text-right">BPM</span>
@@ -265,7 +265,7 @@ export const BatchGradeModal: React.FC<BatchGradeModalProps> = ({
                             {open ? <ChevronDown className="w-3.5 h-3.5 shrink-0" /> : <ChevronRight className="w-3.5 h-3.5 shrink-0" />}
                             {e.submission.studentName || 'Unnamed student'}
                             {e.hasMultipleSubmissions && (
-                              <span className="text-[9px] font-bold text-amber-700 dark:text-amber-300 bg-amber-100 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-800 px-1.5 rounded-full shrink-0">
+                              <span className="text-[11px] font-bold text-amber-700 dark:text-amber-300 bg-amber-100 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-800 px-1.5 rounded-full shrink-0">
                                 multiple codes
                               </span>
                             )}

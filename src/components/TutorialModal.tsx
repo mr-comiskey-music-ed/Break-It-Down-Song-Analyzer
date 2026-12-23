@@ -9,7 +9,8 @@ interface TutorialModalProps {
   onNewSong: () => void;
   onLoadExampleSong: (fullAnalysis: boolean, demoSlot?: number) => void;
   currentSongTitle?: string;
-  hasSections?: boolean;
+  /** The student's own work is on screen: never replace or clear it. */
+  keepsWork?: boolean;
   currentStep: number;
   onStepChange: (step: number) => void;
 }
@@ -20,6 +21,7 @@ export function TutorialModal({
   onSkip,
   onNewSong,
   onLoadExampleSong,
+  keepsWork = false,
   currentStep,
   onStepChange,
 }: TutorialModalProps) {
@@ -60,7 +62,7 @@ export function TutorialModal({
               Tap Tempo Tool:
             </h4>
             <p className="text-xs text-amber-800 dark:text-amber-300">
-              Listen to the steady pulse and tap the <strong>TAP TEMPO</strong> button in rhythm to record the BPM.
+              Listen to the steady pulse and tap the <strong>TAP</strong> button in rhythm at least 4 times to record the BPM.
             </p>
           </div>
         </div>
@@ -74,7 +76,7 @@ export function TutorialModal({
       content: (
         <div className="space-y-3 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
           <p>
-            Play the track and click <strong>Mark Section</strong> the exact moment you hear a section change (e.g. Verse into Chorus).
+            Play the track. While it plays, the Add Section button turns into <strong>Mark Section</strong>. Click it the exact moment you hear a section change (e.g. Verse into Chorus).
           </p>
           <div className="p-3 bg-rose-50 dark:bg-rose-950/40 rounded-xl border border-rose-200 dark:border-rose-900/40 space-y-1.5">
             <h4 className="font-bold text-rose-900 dark:text-rose-200 text-xs uppercase flex items-center gap-1.5">
@@ -117,11 +119,17 @@ export function TutorialModal({
       content: (
         <div className="space-y-3 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
           <p>
-            When finished, generate a direct shareable web link to submit your work to your teacher or class portal.
+            When you finish, click <strong>Share &amp; Submit</strong>, type your name, and copy your code. Paste the code into your Google Classroom assignment.
           </p>
           <div className="p-3 bg-purple-50 dark:bg-purple-950/40 rounded-xl border border-purple-200 dark:border-purple-900/40">
             <p className="text-xs text-purple-900 dark:text-purple-200">
-              Ready to explore? Choose below to start a <strong>New Song Analysis</strong> or open one of the sample demos!
+              {keepsWork ? (
+                <>That's it! Your song is right where you left it.</>
+              ) : (
+                <>
+                  Ready to explore? Choose below to start a <strong>New Song Analysis</strong> or open one of the sample demos!
+                </>
+              )}
             </p>
           </div>
         </div>
@@ -140,6 +148,10 @@ export function TutorialModal({
     if (currentStep === 4) {
       return 'fixed top-16 left-3 right-3 sm:left-1/2 sm:-translate-x-1/2 z-50 w-auto max-w-2xl sm:max-w-3xl p-3 sm:p-4 animate-in fade-in slide-in-from-top-4 duration-300';
     }
+    if (currentStep === 1) {
+      // On the left, so the card doesn't cover the song info and TAP button it describes
+      return 'bottom-3 right-3 left-3 sm:bottom-6 sm:left-6 sm:right-auto w-auto max-w-md animate-in slide-in-from-bottom-4 duration-300';
+    }
     return 'bottom-3 right-3 left-3 sm:bottom-6 sm:right-6 sm:left-auto w-auto max-w-md animate-in slide-in-from-bottom-4 duration-300';
   };
 
@@ -152,7 +164,7 @@ export function TutorialModal({
         <button
           onClick={onSkip || onClose}
           className="absolute top-4 right-4 inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition-colors cursor-pointer"
-          title="Skip walkthrough and start new song"
+          title={keepsWork ? 'Close the walkthrough and go back to your song' : 'Skip walkthrough and start new song'}
         >
           <span>Skip Walkthrough</span>
           <X className="w-4 h-4" />
@@ -224,6 +236,7 @@ export function TutorialModal({
               <button
                 type="button"
                 onClick={() => onStepChange(currentStep - 1)}
+                aria-label="Previous step"
                 className="px-3 py-2 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-bold transition-colors cursor-pointer"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
@@ -240,6 +253,14 @@ export function TutorialModal({
               >
                 <span>Next Step</span>
                 <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            ) : keepsWork ? (
+              <button
+                type="button"
+                onClick={onClose}
+                className="inline-flex items-center gap-1.5 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition-colors shadow-xs cursor-pointer"
+              >
+                Back to My Song
               </button>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 w-full">

@@ -29,6 +29,7 @@ import { TutorialModal } from './components/TutorialModal';
 import { ShareEvaluationModal } from './components/ShareEvaluationModal';
 import { BatchGradeModal } from './components/BatchGradeModal';
 import { BatchReviewBar } from './components/BatchReviewBar';
+import { MiniTransport } from './components/MiniTransport';
 import { SongComparisonView } from './components/SongComparisonView';
 import { CheckCircle2, Youtube } from 'lucide-react';
 
@@ -88,8 +89,9 @@ export default function App() {
       songMetadata,
       sections,
       studentName,
+      tapTempoUsed,
     });
-  }, [songMetadata, sections, studentName, setCurrentSnapshot]);
+  }, [songMetadata, sections, studentName, tapTempoUsed, setCurrentSnapshot]);
 
   // Helper to record history before user mutation
   const recordSnapshot = useCallback(() => {
@@ -97,8 +99,9 @@ export default function App() {
       songMetadata,
       sections,
       studentName,
+      tapTempoUsed,
     });
-  }, [songMetadata, sections, studentName, recordChange]);
+  }, [songMetadata, sections, studentName, tapTempoUsed, recordChange]);
 
   // Slider drags, boundary drags and typing fire many updates in a row. Record only one
   // undo step per burst of edits to the same thing (a pause of 800ms starts a new step).
@@ -125,7 +128,7 @@ export default function App() {
     if (prev) {
       setSongMetadata(prev.songMetadata);
       setSections(prev.sections);
-      setStudentName(prev.studentName);
+      setTapTempoUsed(prev.tapTempoUsed ?? false);
       if (prev.songMetadata.videoDuration) {
         setDuration(prev.songMetadata.videoDuration);
       }
@@ -139,7 +142,7 @@ export default function App() {
     if (next) {
       setSongMetadata(next.songMetadata);
       setSections(next.sections);
-      setStudentName(next.studentName);
+      setTapTempoUsed(next.tapTempoUsed ?? false);
       if (next.songMetadata.videoDuration) {
         setDuration(next.songMetadata.videoDuration);
       }
@@ -188,6 +191,7 @@ export default function App() {
   const [isInitialGuideOpen, setIsInitialGuideOpen] = useState(false);
   const [isTutorialOpen, setIsTutorialOpen] = useState(false);
   const [tutorialStep, setTutorialStep] = useState(0);
+  const [tutorialKeepsWork, setTutorialKeepsWork] = useState(false);
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
   const [isSectionTypeModalOpen, setIsSectionTypeModalOpen] = useState(false);
   const [isAddChoiceModalOpen, setIsAddChoiceModalOpen] = useState(false);
@@ -242,6 +246,7 @@ export default function App() {
       hasVocals: sourceSection.hasVocals,
       textureDensity: sourceSection.textureDensity,
       instrumentationNotes: sourceSection.instrumentationNotes,
+      modifiedScales: sourceSection.modifiedScales,
       sourceLabel: sourceSection.label,
     });
     showToast(`Copied analysis from ${sourceSection.label}`);
@@ -261,6 +266,13 @@ export default function App() {
           hasVocals: copiedAnalysis.hasVocals,
           textureDensity: copiedAnalysis.textureDensity,
           instrumentationNotes: copiedAnalysis.instrumentationNotes,
+          // Ratings the student made on the copied section count here too
+          modifiedScales: {
+            energyLevel: !!(s.modifiedScales?.energyLevel || copiedAnalysis.modifiedScales?.energyLevel),
+            rhythmicDrive: !!(s.modifiedScales?.rhythmicDrive || copiedAnalysis.modifiedScales?.rhythmicDrive),
+            vocalComplexity: !!(s.modifiedScales?.vocalComplexity || copiedAnalysis.modifiedScales?.vocalComplexity),
+            textureDensity: !!(s.modifiedScales?.textureDensity || copiedAnalysis.modifiedScales?.textureDensity),
+          },
         };
       })
     );
@@ -324,6 +336,7 @@ export default function App() {
 
   // Handle URL change
   const handleUrlChange = (url: string, id: string) => {
+    if (url !== songMetadata.youtubeUrl) recordSnapshotCoalesced('meta-youtubeUrl');
     const demo1Url = getDemoExampleBySlot(1).songMetadata.youtubeUrl;
     const demo2Url = getDemoExampleBySlot(2).songMetadata.youtubeUrl;
     if (url === demo1Url) {
@@ -351,6 +364,7 @@ export default function App() {
       });
 
       if (data) {
+        recordSnapshot();
         setSongMetadata((prev) => ({
           ...prev,
           title: data.title || prev.title,
@@ -924,24 +938,42 @@ export default function App() {
   const autosavePausedRef = useRef(false);
   autosavePausedRef.current = review !== null || isSharedView;
 
-  /** Has the student built something, beyond just looking at a demo song? */
-  const hasWorkNow = () => {
+  /** Is this a demo song exactly as it was loaded? (Bar counts are recalculated on load, so skip them.) */
+  const isUntouchedDemo = () => {
     const cur = autosaveSnapshotRef.current;
-    if (cur.sections.length === 0) return false;
-    if (cur.activeDemoSlot !== null) {
-      const demo = getDemoExampleBySlot(cur.activeDemoSlot);
-      if (
-        JSON.stringify(cur.sections) === JSON.stringify(demo.sections) &&
-        JSON.stringify(cur.songMetadata) === JSON.stringify(demo.songMetadata)
-      ) {
-        return false; // untouched demo
-      }
+    if (cur.activeDemoSlot === null) return false;
+    const demo = getDemoExampleBySlot(cur.activeDemoSlot);
+    const plain = (list: SongSection[]) =>
+      JSON.stringify(list.map(({ calculatedBars, barExplanation, ...rest }) => rest));
+    return (
+      plain(cur.sections) === plain(demo.sections) &&
+      JSON.stringify(cur.songMetadata) === JSON.stringify(demo.songMetadata)
+    );
+  };
+
+  /** Would replacing the workspace throw away anything the student (or teacher) put there? */
+  const hasSomethingToLose = () => {
+    if (isUntouchedDemo()) return false;
+    const { sections: s, songMetadata: m } = autosaveSnapshotRef.current;
+    return s.length > 0 || [m.title, m.artist, m.album, m.year, m.genre, m.bpm, m.youtubeUrl].some((v) => v !== '');
+  };
+
+  /** Has the student built something, beyond just looking at a demo song? */
+  const hasWorkNow = () => autosaveSnapshotRef.current.sections.length > 0 && !isUntouchedDemo();
+
+  const handleLoadDemoFromMenu = (slot: number) => {
+    if (
+      hasSomethingToLose() &&
+      !window.confirm('Open the demo? It will replace the song you are working on. You can press Undo to get your work back.')
+    ) {
+      return;
     }
-    return true;
+    handleLoadExampleSong(true, slot);
   };
 
   const saveNow = () => {
     if (autosavePausedRef.current) return; // shared links and teacher review are not the student's work
+    if (isUntouchedDemo()) return; // looking at a demo never erases the student's saved analysis
     if (!hasWorkNow()) {
       // The student cleared everything on purpose: don't offer the old analysis back next time.
       if (lastCodeRef.current) {
@@ -1071,14 +1103,17 @@ export default function App() {
       {/* Top Header with Undo/Redo (Desktop) and Start/Stop (Mobile/Tablet) */}
       <Header
         onOpenTutorial={() => {
-          handleLoadExampleSong(true, 1);
+          // With work on screen, the tutorial walks through that work and leaves it alone.
+          const keepWork = hasSomethingToLose();
+          if (!keepWork) handleLoadExampleSong(true, 1);
+          setTutorialKeepsWork(keepWork);
           setTutorialStep(0);
           setIsTutorialOpen(true);
         }}
         onOpenShare={() => setIsShareModalOpen(true)}
         onReset={handleResetProject}
-        onLoadDemo={() => handleLoadExampleSong(true, 1)}
-        onLoadSecondDemo={() => handleLoadExampleSong(true, 2)}
+        onLoadDemo={() => handleLoadDemoFromMenu(1)}
+        onLoadSecondDemo={() => handleLoadDemoFromMenu(2)}
         onUndo={handleUndo}
         onRedo={handleRedo}
         canUndo={history.canUndo}
@@ -1098,7 +1133,7 @@ export default function App() {
       )}
 
       {/* Main Workspace Layout */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 pt-5 pb-24 space-y-5">
         {comparedSong ? (
           <SongComparisonView
             songA={{ metadata: songMetadata, sections, studentName }}
@@ -1110,27 +1145,13 @@ export default function App() {
             {/* Video Player & Metadata - Combined Segmented Box */}
             <div 
               id="tutorial-step-1" 
-              className={`bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-sm p-5 sm:p-6 transition-all relative ${isTutorialOpen && tutorialStep === 1 ? 'ring-4 ring-amber-500/80 dark:ring-amber-400/80 shadow-2xl shadow-amber-500/25' : ''}`}
+              className={`bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm p-4 sm:p-5 transition-all relative ${isTutorialOpen && tutorialStep === 1 ? 'ring-4 ring-amber-500/80 dark:ring-amber-400/80 shadow-2xl shadow-amber-500/25' : ''}`}
             >
               {isTutorialOpen && tutorialStep === 1 && (
                 <div className="absolute -top-3.5 right-6 z-30 bg-amber-600 text-white text-[11px] font-bold px-3.5 py-1 rounded-full shadow-lg flex items-center gap-1.5 animate-bounce pointer-events-none">
                   <span>💡 Step 1</span>
                 </div>
               )}
-
-              <div className="flex items-center gap-2.5 pb-4 mb-5 border-b border-slate-100 dark:border-slate-800">
-                <div className="p-2 bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 rounded-xl">
-                  <Youtube className="w-5 h-5 text-red-500" />
-                </div>
-                <div>
-                  <h2 className="text-base sm:text-lg font-bold text-slate-800 dark:text-slate-100 font-['Outfit']">
-                    Video Source &amp; Song Assignment Information
-                  </h2>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
-                    Paste your YouTube link and fill out the assignment details for your track side-by-side.
-                  </p>
-                </div>
-              </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
                 {/* Left Segment: YouTube Player & URL */}
@@ -1163,7 +1184,10 @@ export default function App() {
                 <div className="lg:col-span-7 bg-slate-50/70 dark:bg-slate-800/40 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-700/60 flex flex-col justify-between h-full gap-4">
                   <SongMetadataBoxes
                     metadata={songMetadata}
-                    onChange={(updated) => setSongMetadata((prev) => ({ ...prev, ...updated }))}
+                    onChange={(updated) => {
+                      recordSnapshotCoalesced(`meta-${Object.keys(updated).sort().join(',')}`);
+                      setSongMetadata((prev) => ({ ...prev, ...updated }));
+                    }}
                     onAutoPopulate={handleAutoPopulate}
                     isLoadingAutoFill={isLoadingAutoFill}
                     onTapTempoRecorded={() => setTapTempoUsed(true)}
@@ -1235,6 +1259,22 @@ export default function App() {
         )}
       </main>
 
+      <MiniTransport
+        watchId="video-player-box"
+        enabled={!comparedSong && !!songMetadata.youtubeId && !isTutorialOpen}
+        isPlaying={isPlaying}
+        currentTime={currentTime}
+        duration={duration}
+        sectionLabel={sections.find((s) => currentTime >= s.startTime && currentTime < s.endTime)?.label}
+        onTogglePlay={handleTogglePlay}
+        onBack={() => {
+          const t = Math.max(0, currentTime - 5);
+          setCurrentTime(t);
+          playerRefHandle.current?.seekTo(t, isPlaying);
+        }}
+        onMarkSection={handleAddSectionMainClick}
+      />
+
       {/* Modals & Guides */}
       <SectionTypeModal
         isOpen={isSectionTypeModalOpen}
@@ -1278,12 +1318,13 @@ export default function App() {
         onSkip={() => {
           setIsTutorialOpen(false);
           setTutorialStep(0);
-          handleNewSongAnalysis();
+          // Only clear the page if it still shows the untouched demo
+          if (!hasSomethingToLose()) handleNewSongAnalysis();
         }}
         onNewSong={handleNewSongAnalysis}
         onLoadExampleSong={handleLoadExampleSong}
         currentSongTitle={songMetadata.title}
-        hasSections={sections.length > 0}
+        keepsWork={tutorialKeepsWork}
         currentStep={tutorialStep}
         onStepChange={setTutorialStep}
       />

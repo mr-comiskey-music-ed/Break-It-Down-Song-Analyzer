@@ -204,10 +204,10 @@ export function ShareEvaluationModal({
             {!isThorough && !overrideShare ? (
               <div className="p-4 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-slate-200 dark:border-slate-700 mb-4">
                 <h4 className="text-xs font-bold text-slate-800 dark:text-slate-200 mb-1">
-                  Would you like to finish the items above?
+                  Would you like to finish the items on this list?
                 </h4>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mb-3">
-                  Adding more details to your instrumentation list will help you get full credit on your assignment.
+                  Finishing them will help you get full credit on your assignment.
                 </p>
 
                 <div className="flex flex-col sm:flex-row gap-2">

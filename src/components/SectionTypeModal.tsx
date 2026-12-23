@@ -206,7 +206,7 @@ export function SectionTypeModal({
                         {IconComp ? React.createElement(IconComp, { className: "w-4 h-4" }) : null}
                         {opt.label}
                       </span>
-                      <span className="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-black/10 dark:bg-white/10">
+                      <span className="text-[11px] font-mono uppercase px-1.5 py-0.5 rounded bg-black/10 dark:bg-white/10">
                         {opt.type === 'chorus' ? 'HOOK' : opt.type === 'down_chorus' ? 'POST CHORUS' : opt.type.replace('_', ' ')}
                       </span>
                     </div>
